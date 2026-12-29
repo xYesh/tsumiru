@@ -30,6 +30,7 @@ import '../../quick_open/presentation/unified_search/phone_search_view.dart';
 import '../../quick_open/presentation/unified_search/unified_search_results.dart';
 import '../../settings/presentation/library/widgets/persistent_search_bar/persistent_search_bar.dart';
 import '../data/history_repository.dart';
+import '../data/reader_api_client.dart';
 import '../domain/history_item.dart';
 import 'history_controller.dart';
 import 'widgets/history_filter.dart';
@@ -480,6 +481,11 @@ Future<void> clearReadingHistory(BuildContext context, WidgetRef ref) async {
           );
     }
     ref.invalidate(readingHistoryProvider);
+    final apiBase = ReaderApi.resolveBase();
+    if (apiBase != null) {
+      // Also wipe our own ledger so it matches what the History screen shows.
+      await ReaderApi(apiBase).delete('/api/history');
+    }
     toast?.show(l10n.historyCleared);
   } catch (_) {
     toast?.show(l10n.historyClearFailed);

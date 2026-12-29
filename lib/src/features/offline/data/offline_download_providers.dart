@@ -30,6 +30,7 @@ import '../../../utils/webui_meta/webui_meta_codec.dart';
 import '../../account/data/account_permission.dart';
 import '../../auth/data/auth_credentials_store.dart';
 import '../../auth/data/custom_headers_store.dart';
+import '../../history/data/reader_api_client.dart';
 import '../../library/data/category_repository.dart';
 import '../../library/presentation/category/controller/edit_category_controller.dart';
 import '../../library/presentation/library/controller/category_library_options.dart';
@@ -348,6 +349,15 @@ Future<AsyncValue<void>> recordReadingProgress(
       .read(authCredentialsStoreProvider.notifier)
       .captureSession();
   if (!current()) return Future.value(const AsyncValue.data(null));
+  // Our own reading ledger (reader-api) — best effort, Suwayomi stays authoritative.
+  unawaited(
+    reportReaderApiProgress(
+      mangaId: mangaId,
+      chapterId: chapterId,
+      page: lastPageRead,
+      completed: isRead,
+    ),
+  );
   final offline = ref.read(offlineActiveProvider);
   final db = offline ? ref.read(offlineDatabaseProvider) : null;
   final repository = ref.read(mangaBookRepositoryProvider);
