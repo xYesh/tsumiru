@@ -5,46 +5,74 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Refreshing Tsumiru…</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #0b0d1a; color: #fff;
-      font: 15px/1.4 system-ui, sans-serif; }
-    body { display: flex; align-items: center; justify-content: center; }
-    #msg { opacity: .85; text-align: center; padding: 0 24px; }
+    html, body { margin: 0; min-height: 100%; background: #0b0d1a; color: #fff;
+      font: 14px/1.5 system-ui, sans-serif; }
+    body { padding: 24px 18px; }
+    h1 { font-size: 16px; margin: 0 0 12px; }
+    p { margin: 4px 0; opacity: .9; }
   </style>
 </head>
 <body>
-<p id="msg">Clearing caches and reloading…</p>
+<h1>Refreshing Tsumiru…</h1>
+<div id="log"></div>
 <script>
-  // One-shot cache reset for the installed PWA: unregisters service workers,
-  // wipes CacheStorage and reloads the app with a cache-busting query.
-  // Usage: /refresh.html   (optional: /refresh.html?to=/something)
+  // One-shot cache reset for the installed PWA. Diagnostics are printed on
+  // screen so a stuck profile can be reported with a screenshot.
+  // Usage: /refresh.html     optional: ?to=/some/path
   (async function () {
-    var msg = document.getElementById('msg');
+    var log = document.getElementById('log');
+    function say(t) {
+      var p = document.createElement('p');
+      p.textContent = t;
+      log.appendChild(p);
+    }
+    var q = new URLSearchParams(location.search);
+    var step = q.get('step') || '1';
+    var target = q.get('to') || '/';
+    var next = target.indexOf('?') >= 0
+      ? target + '&appv=' + Date.now()
+      : target + '?appv=' + Date.now();
+
+    if (step === '2') {
+      say('Service worker is gone — loading the app…');
+      location.replace(next + (location.hash || ''));
+      return;
+    }
+
+    say('URL: ' + location.href);
     try {
-      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      if (navigator.serviceWorker) {
         var regs = await navigator.serviceWorker.getRegistrations();
+        say('service workers: ' + regs.length);
+        regs.forEach(function (r) {
+          say('  scope ' + r.scope +
+            ' active=' + (r.active ? r.active.scriptURL : 'none') +
+            ' waiting=' + (r.waiting ? r.waiting.scriptURL : 'none'));
+        });
         await Promise.all(regs.map(function (r) { return r.unregister(); }));
-        msg.textContent = 'Service worker cleared…';
+      } else {
+        say('service workers: API unavailable');
       }
-    } catch (e) {}
+    } catch (e) { say('service worker error: ' + e); }
     try {
       if (window.caches && window.caches.keys) {
         var keys = await window.caches.keys();
+        say('caches: ' + keys.length + ' ' + JSON.stringify(keys));
         await Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
-        msg.textContent = 'Caches cleared…';
       }
-    } catch (e) {}
+    } catch (e) { say('cache error: ' + e); }
     try {
-      var q = new URLSearchParams(location.search);
-      var target = q.get('to') || '/';
-      var stamp = 'appv=' + Date.now();
-      if (target.indexOf('?') >= 0) {
-        location.replace(target + '&' + stamp + (location.hash || ''));
-      } else {
-        location.replace(target + '?' + stamp + (location.hash || ''));
-      }
-    } catch (e) {
-      location.replace('/?appv=' + Date.now());
-    }
+      var c = navigator.serviceWorker && navigator.serviceWorker.controller;
+      say('current controller: ' + (c ? c.scriptURL : 'none'));
+    } catch (e) {}
+    say('Caches cleared. Reloading via a clean navigation…');
+    setTimeout(function () {
+      // Second step runs in a fresh document so a dying worker can't serve
+      // the old shell again for the app load.
+      location.replace('/refresh.html?step=2' +
+        (q.get('to') ? '&to=' + encodeURIComponent(target) : '') +
+        (location.hash || ''));
+    }, 1200);
   })();
 </script>
 </body>
