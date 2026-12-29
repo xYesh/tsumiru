@@ -54,9 +54,9 @@ Lists = Suwayomi categories (chosen over reader-api lists so Suwayomi stays the 
 | # | Item | Status / notes |
 |---|---|---|
 | 2.1 | Custom lists | **done** — `LibraryGroupStyle.shelves` (default): continue reading shelf, one horizontal shelf per category, `⋮` → Add books (checkbox picker) / Rename / Move up-down / Delete, `+ New list`, `All series`; series page tag button + "Set categories" menu item; commit `20911244` |
-| 2.2 | Smart lists / saved searches | todo — e.g. `rating>=8 unread`, reading / paused / dropped, "stale > 30d" — as extra auto shelves (computed client-side from `libraryMangaListProvider`) |
+| 2.2 | Smart lists / saved searches | partial — auto shelves on the shelves home: **Updated this week**, **Unread**, **Paused** (started, 30+ days idle), **Top rated unread** (rating set) — computed client-side from `libraryMangaListProvider` in `smartShelvesFor()`; custom saved searches not yet |
 | 2.3 | Import public lists | todo — AniList / MangaDex lists by username → Suwayomi categories |
-| 2.4 | "Best unread" auto lists | todo — top score, shortest (fewest chapters), newest updates |
+| 2.4 | "Best unread" auto lists | partial — Top rated unread covered by 2.2; still todo: shortest (fewest chapters), newest updates |
 
 ### Phase 2.5 — PWA delivery
 
@@ -72,7 +72,7 @@ Backed by `reader-api` as a cache/proxy (rate limits, one outbound path).
 
 | # | Item | Status / notes |
 |---|---|---|
-| 3.1 | Discover page (MangaDex popular / trending / latest) | **done (v1)** — `/more/discover`, grid + covers, tap → MangaDex page; still todo: genre chips, add-to-library, a nav tab instead of More |
+| 3.1 | Discover page (MangaDex popular / trending / latest) | **done (v2)** — `/more/discover`: section switch, MangaDex genre/theme **tag chips** (AND filter via `/api/discover/tags` + `tags=`), each card's **+** opens a source-search dialog (fetchSourceManga SEARCH across installed sources) → Add to library; tap card → MangaDex page. Remaining: proper nav entry (still under More) |
 | 3.2 | AniList trending + recommendations | "because you read X" (AniList recommendations) |
 | 3.3 | Offline/source discover | use Suwayomi sources (Browse) — already exists; add global search entry point |
 | 3.4 | Personalised feed | from ledger genres/lists; v2 |
@@ -83,16 +83,15 @@ Backed by `reader-api` as a cache/proxy (rate limits, one outbound path).
 - Weekly digest via Hermes cron (new chapters, backlog nudge).
 - Export/import lists.
 
-## Next up — candidates (ranked, 2026-12-29)
+## Next up — candidates (ranked, 2026-12-29; Discover v2 + smart auto shelves shipped)
 
-1. **Discover v2** — genre/tag chips + sort, **add to library from a Discover card** (search Suwayomi sources by title → add + pick first chapter), Discover as a proper nav entry.
-2. **Smart auto shelves** — computed on the home page from library data, no server work: *Unread*, *Updated this week*, *Paused (>30d)*, *Top rated unread*.
-3. **Reading goal + weekly summary** — chapters/week goal (shared prefs), progress ring on the Stats screen.
-4. **Weekly digest (Hermes cron)** — new chapters across the library + backlog nudge → chat message.
-5. **Import AniList/MangaDex lists** → Suwayomi categories.
-6. **History screen from the ledger** — group by day, from reader-api (ours, not Suwayomi's filter).
-7. **Paged-reader tall-page slicing** (0.2).
-8. **Export / import lists** (JSON backup of categories).
+1. **Reading goal + weekly summary** — chapters/week goal (shared prefs), progress ring on the Stats screen.
+2. **Weekly digest (Hermes cron)** — new chapters across the library + backlog nudge → chat message.
+3. **Import AniList/MangaDex lists** → Suwayomi categories.
+4. **History screen from the ledger** — group by day, from reader-api (ours, not Suwayomi's filter).
+5. **Paged-reader tall-page slicing** (0.2).
+6. **Export / import lists** (JSON backup of categories).
+7. **Discover nav entry** — Discover in the nav instead of buried in More.
 
 ## How to build
 
