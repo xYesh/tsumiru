@@ -30,7 +30,7 @@ Already done (branch `yesh`):
 | 0.1 | Rebase `yesh` onto upstream `main` | done — no-op: upstream `main` == our base `3e314789` |
 | 0.2 | Tall-page slicing in **paged** reader too | todo — reuse `WebTallPageImage` slices in the paged modes (single/double page) |
 | 0.3 | "Next unread chapter" / "Resume" actions on series page + library card | mostly present upstream (Resume button uses firstUnreadChapter) |
-| 0.4 | Library "Continue reading" shelf | todo — recent series with progress, from history |
+| 0.4 | Library "Continue reading" shelf | **done** — horizontal shelf at the top of the library (`continue_reading_shelf.dart`), fed by reader-api `/api/history` (unfinished chapters only); tap → ReaderRoute |
 | 0.5 | Random picker ("What should I read?") | already upstream: `randomLibraryEntryAction` |
 | 0.6 | History screen polish | **Clear history** done; per-row remove still todo |
 

@@ -50,6 +50,7 @@ import 'controller/library_controller.dart';
 import 'controller/library_grouping.dart';
 import 'controller/library_manga_list.dart';
 import 'widgets/category_tab_strip.dart';
+import 'widgets/continue_reading_shelf.dart';
 import 'widgets/desktop_library_toolbar.dart';
 import 'widgets/library_cover_size_slider.dart';
 import 'widgets/library_manga_cover_menu.dart';
@@ -74,6 +75,7 @@ Widget _libraryBody(
     ),
     const OfflineServerMismatchBanner(),
     ?header,
+    const ContinueReadingShelf(),
     Expanded(child: body),
   ],
 );
