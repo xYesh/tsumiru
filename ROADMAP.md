@@ -32,7 +32,7 @@ Already done (branch `yesh`):
 | 0.3 | "Next unread chapter" / "Resume" actions on series page + library card | mostly present upstream (Resume button uses firstUnreadChapter) |
 | 0.4 | Library "Continue reading" shelf | **done** — horizontal shelf at the top of the library (`continue_reading_shelf.dart`), fed by reader-api `/api/history` (unfinished chapters only); tap → ReaderRoute |
 | 0.5 | Random picker ("What should I read?") | already upstream: `randomLibraryEntryAction` |
-| 0.6 | History screen polish | **Clear history** done; per-row remove still todo |
+| 0.6 | History screen polish | **done** — Clear history (bulk `updateChapters` + ledger wipe) and per-row "Remove from history" action sheet (`7d162e83`) |
 
 ### Phase 1 — `reader-api` (own history + stats backend)
 
@@ -49,12 +49,22 @@ Endpoints: `POST /events`, `GET /history`, `DELETE /history`, `GET /stats`, `GET
 
 ### Phase 2 — Lists
 
-| # | Item | Notes |
+Lists = Suwayomi categories (chosen over reader-api lists so Suwayomi stays the source of truth).
+
+| # | Item | Status / notes |
 |---|---|---|
-| 2.1 | Custom lists (in reader-api) | create/rename/reorder, add series from series page or library, list covers, list screen |
-| 2.2 | Smart lists / saved searches | e.g. `rating>=8 unread`, reading / paused / dropped, "stale > 30d" |
-| 2.3 | Import public lists | AniList / MangaDex lists by username → library or external list |
-| 2.4 | "Best unread" auto lists | top score, shortest (fewest chapters), newest updates |
+| 2.1 | Custom lists | **done** — `LibraryGroupStyle.shelves` (default): continue reading shelf, one horizontal shelf per category, `⋮` → Add books (checkbox picker) / Rename / Move up-down / Delete, `+ New list`, `All series`; series page tag button + "Set categories" menu item; commit `20911244` |
+| 2.2 | Smart lists / saved searches | todo — e.g. `rating>=8 unread`, reading / paused / dropped, "stale > 30d" — as extra auto shelves (computed client-side from `libraryMangaListProvider`) |
+| 2.3 | Import public lists | todo — AniList / MangaDex lists by username → Suwayomi categories |
+| 2.4 | "Best unread" auto lists | todo — top score, shortest (fewest chapters), newest updates |
+
+### Phase 2.5 — PWA delivery
+
+| # | Item | Status / notes |
+|---|---|---|
+| 2.5.1 | In-app update watcher | **done** — `web/index.html` `#app-update-watcher`: HEADs `main.dart.wasm` ETag on focus/visibility + 60s → "↻ New version — tap to update" pill → clears caches + reloads with `?appv=` (`926f74b4`) |
+| 2.5.2 | `/refresh.html` reset page | **done** — diagnostics (SW registrations, cache keys), unregister/clear, two-step navigation (`74a1c21b`, `11282d75`) |
+| 2.5.3 | Origin move | **done** — `:8443` stuck in the phone profile → app moved to `:15443` (tailscale serve → 127.0.0.1:8087); `:8443` mapping removed; yeshboard links + docs updated |
 
 ### Phase 3 — Discover
 
@@ -72,6 +82,17 @@ Backed by `reader-api` as a cache/proxy (rate limits, one outbound path).
 - Reading goals + yearly summary.
 - Weekly digest via Hermes cron (new chapters, backlog nudge).
 - Export/import lists.
+
+## Next up — candidates (ranked, 2026-12-29)
+
+1. **Discover v2** — genre/tag chips + sort, **add to library from a Discover card** (search Suwayomi sources by title → add + pick first chapter), Discover as a proper nav entry.
+2. **Smart auto shelves** — computed on the home page from library data, no server work: *Unread*, *Updated this week*, *Paused (>30d)*, *Top rated unread*.
+3. **Reading goal + weekly summary** — chapters/week goal (shared prefs), progress ring on the Stats screen.
+4. **Weekly digest (Hermes cron)** — new chapters across the library + backlog nudge → chat message.
+5. **Import AniList/MangaDex lists** → Suwayomi categories.
+6. **History screen from the ledger** — group by day, from reader-api (ours, not Suwayomi's filter).
+7. **Paged-reader tall-page slicing** (0.2).
+8. **Export / import lists** (JSON backup of categories).
 
 ## How to build
 
