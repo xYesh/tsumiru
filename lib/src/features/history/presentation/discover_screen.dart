@@ -117,6 +117,14 @@ class _DiscoverCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Covers come back as reader-api paths (/api/cover?u=…): MangaDex's CDN
+    // answers browser requests with a challenge page instead of the image.
+    final apiBase = ReaderApi.resolveBase();
+    final coverUrl = item.coverUrl == null
+        ? null
+        : (apiBase != null && item.coverUrl!.startsWith('/')
+              ? apiBase.resolve(item.coverUrl!).toString()
+              : item.coverUrl);
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: item.url.isEmpty
@@ -131,10 +139,10 @@ class _DiscoverCard extends StatelessWidget {
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: item.coverUrl == null
+              child: coverUrl == null
                   ? Container(color: theme.colorScheme.surfaceContainerHighest)
                   : Image.network(
-                      item.coverUrl!,
+                      coverUrl,
                       fit: BoxFit.cover,
                       width: double.infinity,
                       errorBuilder: (context, error, stackTrace) => Container(
