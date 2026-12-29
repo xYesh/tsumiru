@@ -45,7 +45,7 @@ Endpoints: `POST /events`, `GET /history`, `DELETE /history`, `GET /stats`, `GET
 | 1.2 | Fork writes read events | **done** — `recordReadingProgress()` → `reportReaderApiProgress` (fire-and-forget) |
 | 1.3 | History screen reads our ledger | partial — Clear history wipes both; screen itself still Suwayomi-backed; per-entry delete todo |
 | 1.4 | Reading stats page | partial — `/more/stats`: totals, streak, last-30-days bars, top series |
-| 1.5 | Sync old Suwayomi history into ledger | todo — one-time import from `chapters(lastReadAt>0)` |
+| 1.5 | Sync old Suwayomi history into ledger | **done** — `/opt/data/scripts/reader_ledger_import.py` (posts `/api/events` with the original `lastReadAt` as the event time; `--dry-run`) |
 
 ### Phase 2 — Lists
 
