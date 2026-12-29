@@ -3250,6 +3250,7 @@
   "clearHistoryConfirm": "Clear all reading history? This also resets every chapter's read state and page progress.",
   "historyCleared": "History cleared",
   "historyClearFailed": "Could not clear history",
+  "removeFromHistory": "Remove from history",
   "readingStats": "Reading stats",
   "chaptersRead": "Chapters read",
   "seriesRead": "Series read",

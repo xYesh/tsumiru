@@ -13,7 +13,9 @@ import '../../../../routes/router_config.dart';
 import '../../../../utils/extensions/custom_extensions.dart';
 import '../../../../utils/misc/toast/toast.dart';
 import '../../../../utils/motion/reduce_motion.dart';
+import '../../../manga_book/data/manga_book/manga_book_repository.dart';
 import '../../../manga_book/domain/chapter/chapter_model.dart';
+import '../../../manga_book/domain/chapter_batch/chapter_batch_model.dart';
 import '../../../manga_book/presentation/manga_details/controller/manga_details_controller.dart';
 import '../../../manga_book/presentation/manga_details/widgets/add_to_library_category.dart';
 import '../../../manga_book/presentation/manga_details/widgets/chapter_context_menu.dart';
@@ -22,6 +24,7 @@ import '../../../manga_book/widgets/chapter_actions/chapter_bulk_actions.dart';
 import '../../../offline/data/offline_download_providers.dart';
 import '../../../offline/data/offline_repository.dart';
 import '../../../offline/data/offline_types.dart';
+import '../../data/reader_api_client.dart';
 import '../../domain/history_item.dart';
 import '../history_controller.dart';
 
@@ -66,6 +69,39 @@ Future<void> _markHistoryPreviousAsRead(
 
 Future<void> refreshHistory(WidgetRef ref) =>
     ref.read(readingHistoryProvider.notifier).refresh();
+
+/// Drops a series from history: resets read state + page progress on all its
+/// chapters (Suwayomi has no way to unset lastReadAt) and clears it from the
+/// reader-api ledger.
+Future<void> removeHistoryEntry(
+  BuildContext context,
+  WidgetRef ref,
+  HistoryItemDto item,
+) async {
+  final toast = ref.read(toastProvider);
+  final result = await AsyncValue.guard(() async {
+    final chapters = await loadSeriesChapters(ref, item.mangaId);
+    final ids = <int>{
+      item.id,
+      for (final chapter in chapters ?? const <ChapterDto>[]) chapter.id,
+    }.toList();
+    await ref
+        .read(mangaBookRepositoryProvider)
+        .modifyBulkChapters(
+          ChapterBatch(
+            ids: ids,
+            patch: ChapterChange(isRead: false, lastPageRead: 0),
+          ),
+        );
+    final base = ReaderApi.resolveBase();
+    if (base != null) {
+      await ReaderApi(base).delete('/api/history/${item.mangaId}');
+    }
+  });
+  if (!context.mounted) return;
+  result.showToastOnError(toast);
+  await refreshHistory(ref);
+}
 
 Future<void> showHistoryChapterMenu({
   required BuildContext context,
@@ -255,6 +291,14 @@ Future<void> showHistoryActionsSheet({
                 );
               },
             ),
+          ListTile(
+            leading: const Icon(FluentIcons.delete_24_regular),
+            title: Text(context.l10n.removeFromHistory),
+            onTap: () async {
+              Navigator.pop(sheetContext);
+              await afterSheet(() => removeHistoryEntry(context, ref, item));
+            },
+          ),
         ],
       ),
     ),
