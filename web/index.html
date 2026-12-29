@@ -138,6 +138,103 @@
       document.body.style.background = "transparent";
     }
   </script>
+  <script id="app-update-watcher">
+    // The installed PWA can stay open for days (resumed from recents), so a
+    // new build only shows up after a reload nobody knows to do. Watch the
+    // deployed build (ETag of main.dart.wasm) on resume + every minute and
+    // offer a one-tap "New version" pill that clears caches and reloads.
+    (function () {
+      var loadedTag = null;
+      var pill = null;
+      var busy = false;
+      var CHECK_MS = 60000;
+
+      async function buildTag() {
+        try {
+          var res = await fetch('main.dart.wasm', {
+            method: 'HEAD',
+            cache: 'no-store'
+          });
+          if (!res.ok) return null;
+          return res.headers.get('etag') ||
+            res.headers.get('last-modified') ||
+            String(res.headers.get('content-length') || '');
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function showPill() {
+        if (pill || !document.body) return;
+        pill = document.createElement('button');
+        pill.id = 'app-update-pill';
+        pill.type = 'button';
+        pill.textContent = '\u21bb New version \u2014 tap to update';
+        pill.style.cssText = [
+          'position:fixed', 'left:50%', 'bottom:92px',
+          'transform:translateX(-50%)', 'z-index:2147483647',
+          'padding:10px 18px', 'border-radius:999px',
+          'border:1px solid rgba(255,255,255,.28)', 'background:#2a2d64',
+          'color:#fff', 'font:600 14px/1.2 system-ui,sans-serif',
+          'box-shadow:0 6px 24px rgba(0,0,0,.55)', 'cursor:pointer'
+        ].join(';');
+        pill.addEventListener('click', applyUpdate);
+        document.body.appendChild(pill);
+      }
+
+      async function applyUpdate() {
+        if (busy) return;
+        busy = true;
+        if (pill) pill.textContent = 'Updating\u2026';
+        try {
+          if (navigator.serviceWorker &&
+              navigator.serviceWorker.getRegistrations) {
+            var regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(function (r) {
+              return r.unregister();
+            }));
+          }
+        } catch (e) {}
+        try {
+          if (window.caches && window.caches.keys) {
+            var keys = await window.caches.keys();
+            await Promise.all(keys.map(function (k) {
+              return window.caches.delete(k);
+            }));
+          }
+        } catch (e) {}
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set('appv', String(Date.now()));
+          window.location.replace(url.toString());
+        } catch (e) {
+          window.location.reload();
+        }
+      }
+
+      async function check() {
+        if (busy) return;
+        var tag = await buildTag();
+        if (!tag) return;
+        if (loadedTag === null) {
+          loadedTag = tag;
+          return;
+        }
+        if (tag !== loadedTag) showPill();
+      }
+
+      async function start() {
+        loadedTag = await buildTag();
+        setInterval(check, CHECK_MS);
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') check();
+        });
+        window.addEventListener('focus', check);
+      }
+
+      start();
+    })();
+  </script>
 </head>
 
 <body>
