@@ -363,6 +363,14 @@ class MangaDetailsScreen extends HookConsumerWidget {
                         label: context.l10n.notes,
                       ),
                     ),
+                  if (inLibrary && data != null)
+                    PopupMenuItem(
+                      onTap: openEditCategories,
+                      child: ChapterMenuRow(
+                        icon: FluentIcons.tag_24_regular,
+                        label: context.l10n.setCategories,
+                      ),
+                    ),
                   if (inLibrary && allowMigration)
                     PopupMenuItem(
                       onTap: () => startSeriesMigration(context, mangaId, data),

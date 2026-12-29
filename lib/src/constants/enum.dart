@@ -518,11 +518,14 @@ enum LibraryBadge {
 enum LibraryGroupStyle {
   tabs,
 
-  headers;
+  headers,
+
+  shelves;
 
   String toLocale(BuildContext context) => switch (this) {
     LibraryGroupStyle.tabs => context.l10n.groupStyleTabs,
     LibraryGroupStyle.headers => context.l10n.groupStyleHeaders,
+    LibraryGroupStyle.shelves => context.l10n.groupStyleShelves,
   };
 }
 

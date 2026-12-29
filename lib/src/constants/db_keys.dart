@@ -71,7 +71,7 @@ enum DBKeys {
   badgeRightSide(<String>['onDevice', 'language', 'source', 'noNewChapters']),
   limitTitleLines(true),
   listScale(1.0),
-  libraryGroupStyle(LibraryGroupStyle.tabs),
+  libraryGroupStyle(LibraryGroupStyle.shelves),
   showContinueReadingButton(false),
   // -1 asks for a category; 0 is uncategorized; positive values are category ids.
   libraryDefaultCategory(-1),

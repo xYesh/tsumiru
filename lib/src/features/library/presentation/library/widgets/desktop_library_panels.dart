@@ -681,6 +681,13 @@ class _GroupColumn extends ConsumerWidget {
                       .update(next),
                   title: context.l10n.groupStyleSections,
                 ),
+                _PanelRadioRow<LibraryGroupStyle>(
+                  value: LibraryGroupStyle.shelves,
+                  onChanged: (next) => ref
+                      .read(libraryGroupStyleKeyProvider.notifier)
+                      .update(next),
+                  title: context.l10n.groupStyleShelves,
+                ),
               ],
             ),
           ),

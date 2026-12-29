@@ -2025,6 +2025,42 @@
   "@groupStyleHeaders": {
     "description": "Group display chip: one continuous scroll with a sticky header per group"
   },
+  "groupStyleShelves": "Lists",
+  "@groupStyleShelves": {
+    "description": "Group display chip: the home page as horizontal shelves, one per list (category)"
+  },
+  "newList": "New list",
+  "@newList": {
+    "description": "Button that creates a new horizontal list on the shelves home page"
+  },
+  "addBooks": "Add books",
+  "@addBooks": {
+    "description": "Shelf menu action that opens the picker of library series to add to the list"
+  },
+  "moveUp": "Move up",
+  "@moveUp": {
+    "description": "Shelf menu action that moves the list one shelf up"
+  },
+  "moveDown": "Move down",
+  "@moveDown": {
+    "description": "Shelf menu action that moves the list one shelf down"
+  },
+  "deleteList": "Delete list",
+  "@deleteList": {
+    "description": "Shelf menu action that deletes the list (category)"
+  },
+  "deleteListConfirm": "Delete this list? The series stay in your library.",
+  "@deleteListConfirm": {
+    "description": "Confirmation text shown before deleting a list"
+  },
+  "listEmptyHint": "No books in this list yet",
+  "@listEmptyHint": {
+    "description": "Hint shown on an empty shelf in the shelves home page"
+  },
+  "allSeries": "All series",
+  "@allSeries": {
+    "description": "Opens the full library grid from the shelves home page"
+  },
   "groupStyleSections": "Sections",
   "@groupStyleSections": {
     "description": "Group display radio in the desktop Display panel: sections style"

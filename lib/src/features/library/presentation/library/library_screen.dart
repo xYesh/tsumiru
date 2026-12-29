@@ -58,6 +58,7 @@ import 'widgets/library_manga_grid_view.dart';
 import 'widgets/library_manga_organizer.dart';
 import 'widgets/library_random_entry.dart';
 import 'widgets/library_sections_view.dart';
+import 'widgets/library_shelves_view.dart';
 
 /// Keeps the mismatch banner inside the body; [grouped] chooses the provider Retry refreshes.
 /// [header] stays fixed below banners.
@@ -305,6 +306,11 @@ class LibraryScreen extends HookConsumerWidget {
       }
     });
 
+    final groupStyle =
+        ref.watch(libraryGroupStyleKeyProvider) ?? LibraryGroupStyle.tabs;
+    if (groupStyle == LibraryGroupStyle.shelves) {
+      return const LibraryShelvesScreen();
+    }
     return groupType == LibraryGroup.byDefault
         ? _DefaultLibraryScreen(categoryId: categoryId)
         : _GroupedLibraryScreen(groupType: groupType);
