@@ -141,32 +141,36 @@ class _DayBars extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final maxCount = days.fold<int>(0, (m, d) => d.count > m ? d.count : m);
     return LayoutBuilder(
-      builder: (context, constraints) => Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (final day in days)
-            Expanded(
-              child: Tooltip(
-                message: '${day.day}\n${day.count}',
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 1),
-                  child: Container(
-                    height: maxCount == 0
-                        ? 0
-                        : (constraints.maxHeight * day.count / maxCount).clamp(
-                            2,
-                            constraints.maxHeight,
-                          ),
-                    decoration: BoxDecoration(
-                      color: scheme.primary,
-                      borderRadius: BorderRadius.circular(2),
+      builder: (context, constraints) {
+        // Fixed-ish slot width so a single day doesn't become a full-width block.
+        final slots = days.length < 14 ? 14 : days.length;
+        final slotWidth = constraints.maxWidth / slots;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final day in days)
+              SizedBox(
+                width: slotWidth,
+                child: Tooltip(
+                  message: '${day.day}\n${day.count}',
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 1),
+                    child: Container(
+                      height: maxCount == 0
+                          ? 0
+                          : (constraints.maxHeight * day.count / maxCount)
+                                .clamp(2, constraints.maxHeight),
+                      decoration: BoxDecoration(
+                        color: scheme.primary,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 }
