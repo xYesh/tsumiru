@@ -6,6 +6,8 @@ import 'package:flutter/painting.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image/image.dart' as img;
 
+import 'web_texture_limit.dart';
+
 final textureLimitProvider = FutureProvider<int?>((ref) => deviceTextureLimit);
 
 final Future<int?> deviceTextureLimit = _probeTextureLimit();
@@ -15,6 +17,10 @@ Future<int?> _probeTextureLimit() async {
     const String.fromEnvironment('TSUMIRU_TEXTURE_LIMIT'),
   );
   if (override != null && override > 0) return override;
+  // The web renderer's limit is the WebGL texture cap. Skia's decode probe
+  // below does not report it there, so ask the browser directly instead.
+  final webLimit = webTextureLimit();
+  if (webLimit != null && webLimit > 0) return webLimit;
   ui.Codec? codec;
   try {
     // Skia scales a 1px-wide probe to zero width.

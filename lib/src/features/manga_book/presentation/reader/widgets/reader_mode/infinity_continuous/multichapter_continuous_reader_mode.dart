@@ -64,6 +64,7 @@ import 'infinity_continuous_feedback.dart';
 import 'infinity_continuous_utils.dart';
 import 'measure_size.dart';
 import 'tall_page_image.dart';
+import 'web_tall_page_image.dart';
 
 /// Pixels to advance this auto-scroll frame. [intervalSeconds] is the pace
 /// setting (seconds to glide one full viewport); [dtMs] is elapsed time since
@@ -579,7 +580,7 @@ class MultiChapterContinuousReaderMode extends HookConsumerWidget {
     }, const []);
     final textureLimitState = ref.watch(textureLimitProvider);
     final textureLimit = textureLimitState.value;
-    final cutTallPages = !kIsWeb && textureLimitState.hasValue;
+    final cutTallPages = textureLimitState.hasValue;
     final bool cropBorders = ref.watch(cropBordersWebtoonProvider).ifNull();
     final bool alwaysShowTransition = ref
         .watch(alwaysShowChapterTransitionProvider)
@@ -655,11 +656,23 @@ class MultiChapterContinuousReaderMode extends HookConsumerWidget {
     // Cache decoded aspect-derived extents before display so pages cannot resize on arrival.
     Future<void> decodeAndCacheHeight(String url, int gen) async {
       if (pageHeights.value.containsKey(url)) return;
-      if (!kIsWeb) {
-        final intrinsic = await tallPageIntrinsicSize(
-          await serverPageFilePath(ref, url),
-        ).catchError((_) => null);
-        final size = intrinsic?.size;
+      if (!kIsWeb || cutTallPages) {
+        final Size? size;
+        if (kIsWeb) {
+          final request = serverImageRequest(ref, url);
+          final intrinsic = await webPageIntrinsicSize(
+            request.fetchUrl,
+            request.headers,
+          ).catchError((_) => null);
+          size = intrinsic == null
+              ? null
+              : Size(intrinsic.width.toDouble(), intrinsic.height.toDouble());
+        } else {
+          final intrinsic = await tallPageIntrinsicSize(
+            await serverPageFilePath(ref, url),
+          ).catchError((_) => null);
+          size = intrinsic?.size;
+        }
         if (!context.mounted || prefetchGen.value != gen) return;
         if (size != null && size.width > 0 && size.height > 0) {
           final layout = layoutParams.value;
@@ -1567,22 +1580,41 @@ class MultiChapterContinuousReaderMode extends HookConsumerWidget {
         },
       );
       if (cutTallPages) {
-        page = TallPageImage(
-          key: ValueKey(serverImageRequest(ref, loc.imageUrl).cacheKey),
-          cacheKey: serverImageRequest(ref, loc.imageUrl).cacheKey,
-          filePath: () => serverPageFilePath(ref, loc.imageUrl),
-          limit: textureLimit,
-          cropBorders: cropBorders,
-          crossAxisExtent: crossAxisExtent,
-          horizontal: isHorizontal,
-          naturalSize: pagesAtNaturalSize,
-          placeholder: loadingPlaceholder(),
-          onSize: (size) {
-            final extent = isHorizontal ? size.width : size.height;
-            if (extent > 0) pageHeights.value[loc.imageUrl] = extent;
-          },
-          fallback: page,
-        );
+        final imageRequest = serverImageRequest(ref, loc.imageUrl);
+        void onSized(Size size) {
+          final extent = isHorizontal ? size.width : size.height;
+          if (extent > 0) pageHeights.value[loc.imageUrl] = extent;
+        }
+
+        if (kIsWeb) {
+          page = WebTallPageImage(
+            key: ValueKey(imageRequest.cacheKey),
+            cacheKey: imageRequest.cacheKey,
+            fetchUrl: imageRequest.fetchUrl,
+            headers: imageRequest.headers,
+            limit: textureLimit,
+            crossAxisExtent: crossAxisExtent,
+            horizontal: isHorizontal,
+            naturalSize: pagesAtNaturalSize,
+            placeholder: loadingPlaceholder(),
+            onSize: onSized,
+            fallback: page,
+          );
+        } else {
+          page = TallPageImage(
+            key: ValueKey(imageRequest.cacheKey),
+            cacheKey: imageRequest.cacheKey,
+            filePath: () => serverPageFilePath(ref, loc.imageUrl),
+            limit: textureLimit,
+            cropBorders: cropBorders,
+            crossAxisExtent: crossAxisExtent,
+            horizontal: isHorizontal,
+            naturalSize: pagesAtNaturalSize,
+            placeholder: loadingPlaceholder(),
+            onSize: onSized,
+            fallback: page,
+          );
+        }
       }
       page = MeasureSize(
         key: ValueKey(loc.imageUrl),
