@@ -19,10 +19,10 @@ subprocess.run(
     [
         sys.executable, RENDERER, str(HERE / "icon-source.jpg"),
         "--out", str(HERE),
-        "--prefix", "Icon", "--version", "v2",
+        "--prefix", "Icon", "--version", "v3",
         "--cx", "1028.0", "--cy", "1016.5", "--r", "861",
         "--fill-any", "0.94",
-        "--ext-color", "#EBDEF0",   # lavender sampled from the artwork
+        "--ext-color", "#000000",   # black outside: a light margin reads as a white rim under the launcher circle mask
         "--no-art",
     ],
     check=True,
