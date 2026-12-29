@@ -134,6 +134,11 @@ class HistoryScreen extends HookConsumerWidget {
             sheetAnimationStyle: context.motionStyle,
           ),
         ),
+      IconButton(
+        onPressed: () => const ReadingStatsRoute().push(context),
+        icon: const Icon(FluentIcons.data_bar_vertical_24_regular),
+        tooltip: l10n.readingStats,
+      ),
       PopupMenuButton<String>(
         tooltip: l10n.clearHistory,
         icon: const Icon(FluentIcons.more_vertical_24_regular),

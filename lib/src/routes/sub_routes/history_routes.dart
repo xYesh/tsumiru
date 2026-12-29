@@ -27,3 +27,10 @@ class HistoryRoute extends GoRouteData with $HistoryRoute {
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       detailNavigationPage(context, state, _screen);
 }
+
+class ReadingStatsRoute extends GoRouteData with $ReadingStatsRoute {
+  const ReadingStatsRoute();
+
+  @override
+  Widget build(context, state) => const ReadingStatsScreen();
+}

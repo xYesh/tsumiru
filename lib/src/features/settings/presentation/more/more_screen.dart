@@ -247,6 +247,12 @@ class MoreScreen extends HookConsumerWidget {
                         ),
                         onTap: () => const HistoryRoute().push(context),
                       ),
+                    SettingsGroupRow(
+                      icon: FluentIcons.book_compass_24_regular,
+                      title: context.l10n.discover,
+                      trailing: const Icon(FluentIcons.chevron_right_24_regular),
+                      onTap: () => const DiscoverRoute().push(context),
+                    ),
                     if (!context.usesDesktopShell && !showNavDownloads)
                       SettingsGroupRow(
                         icon: FluentIcons.arrow_download_24_regular,

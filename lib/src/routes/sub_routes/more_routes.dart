@@ -534,3 +534,10 @@ class SettingsLibraryDuplicatesRoute extends GoRouteData
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       detailNavigationPage(context, state, const LibraryDuplicatesScreen());
 }
+
+class DiscoverRoute extends GoRouteData with $DiscoverRoute {
+  const DiscoverRoute();
+
+  @override
+  Widget build(context, state) => const DiscoverScreen();
+}

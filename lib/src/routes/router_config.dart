@@ -24,7 +24,9 @@ import '../features/browse_center/presentation/source/source_filter_screen.dart'
 import '../features/browse_center/presentation/source/source_screen.dart';
 import '../features/browse_center/presentation/source_manga_list/source_manga_list_screen.dart';
 import '../features/browse_center/presentation/source_preference/source_preference_screen.dart';
+import '../features/history/presentation/discover_screen.dart';
 import '../features/history/presentation/history_screen.dart';
+import '../features/history/presentation/reading_stats_screen.dart';
 import '../features/hotkeys/presentation/global_shortcut_host.dart';
 import '../features/hotkeys/presentation/hotkeys_settings_screen.dart';
 import '../features/library/presentation/category/edit_category_screen.dart';
@@ -113,6 +115,8 @@ abstract class Routes {
   static const downloads = '/downloads';
 
   static const history = 'history';
+  static const readingStats = 'stats';
+  static const discover = 'discover';
   static const moreUpdates = 'updates';
   static const moreDownloads = 'downloads';
 
@@ -325,6 +329,8 @@ GoRouter routerConfig(Ref ref) {
               path: Routes.more,
               routes: [
                 TypedGoRoute<HistoryRoute>(path: Routes.history),
+                TypedGoRoute<ReadingStatsRoute>(path: Routes.readingStats),
+                TypedGoRoute<DiscoverRoute>(path: Routes.discover),
                 TypedGoRoute<MoreUpdatesRoute>(path: Routes.moreUpdates),
                 TypedGoRoute<MoreDownloadsRoute>(path: Routes.moreDownloads),
                 TypedShellRoute<SettingsWindowShellRoute>(
