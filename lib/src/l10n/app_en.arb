@@ -2029,6 +2029,26 @@
   "@groupStyleShelves": {
     "description": "Group display chip: the home page as horizontal shelves, one per list (category)"
   },
+  "shelfUpdatedThisWeek": "Updated this week",
+  "@shelfUpdatedThisWeek": {
+    "description": "Smart shelf: library series whose latest chapter arrived in the last 7 days"
+  },
+  "shelfPaused": "Paused",
+  "@shelfPaused": {
+    "description": "Smart shelf: started series not read for 30+ days with chapters left"
+  },
+  "shelfTopRated": "Top rated unread",
+  "@shelfTopRated": {
+    "description": "Smart shelf: highest user-rated series with unread chapters"
+  },
+  "searchingSources": "Searching your sources…",
+  "@searchingSources": {
+    "description": "Discover add dialog: sources are being searched for the title"
+  },
+  "noSourceResults": "No match in your sources",
+  "@noSourceResults": {
+    "description": "Discover add dialog: no source returned a match for the title"
+  },
   "newList": "New list",
   "@newList": {
     "description": "Button that creates a new horizontal list on the shelves home page"

@@ -41,6 +41,9 @@ class LibraryShelvesScreen extends ConsumerWidget {
         ? const <CategoryDto>[]
         : all.where((c) => c.id != defaultId && !c.isHidden).toList()
           ..sort((a, b) => a.order.compareTo(b.order));
+    final library =
+        ref.watch(libraryMangaListProvider).value ?? const <MangaDto>[];
+    final smartShelves = smartShelvesFor(context, library);
 
     return Scaffold(
       appBar: AppBar(
@@ -86,6 +89,8 @@ class LibraryShelvesScreen extends ConsumerWidget {
                   previousOrder: i > 0 ? lists[i - 1].order : null,
                   nextOrder: i + 1 < lists.length ? lists[i + 1].order : null,
                 ),
+              for (final shelf in smartShelves)
+                _AutoShelf(title: shelf.title, mangas: shelf.mangas),
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
                 child: Row(
@@ -315,15 +320,17 @@ class LibraryListShelf extends ConsumerWidget {
 }
 
 class _ShelfCard extends ConsumerWidget {
-  const _ShelfCard({required this.manga, required this.category});
+  const _ShelfCard({required this.manga, this.category});
 
   final MangaDto manga;
-  final CategoryDto category;
+  final CategoryDto? category;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    void open() =>
-        MangaRoute(mangaId: manga.id, categoryId: category.id).push(context);
+    void open() => MangaRoute(
+      mangaId: manga.id,
+      categoryId: category?.id ?? kAllCategoryId,
+    ).push(context);
     return SizedBox(
       width: 80,
       child: Builder(
@@ -509,6 +516,138 @@ class _AddBooksToListDialog extends HookConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// One computed "smart" shelf (not a user list): title + the series to show.
+class SmartShelfData {
+  const SmartShelfData({required this.title, required this.mangas});
+
+  final String title;
+  final List<MangaDto> mangas;
+}
+
+/// Suwayomi timestamps are epoch seconds as strings; MangaDex upload dates
+/// come through as epoch milliseconds.
+int? _epochSeconds(String? raw) {
+  final value = int.tryParse(raw ?? '');
+  if (value == null || value <= 0) return null;
+  return value > 100000000000 ? value ~/ 1000 : value;
+}
+
+/// Auto shelves computed from the library list: updated this week, unread,
+/// paused (started, 30+ days idle, chapters left) and top rated unread.
+List<SmartShelfData> smartShelvesFor(
+  BuildContext context,
+  List<MangaDto> library,
+) {
+  if (library.isEmpty) return const [];
+  final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  const week = 7 * 24 * 3600;
+  const thirtyDays = 30 * 24 * 3600;
+
+  int uploadEpoch(MangaDto m) =>
+      _epochSeconds(m.latestUploadedChapter?.uploadDate) ?? 0;
+  int lastReadEpoch(MangaDto m) =>
+      _epochSeconds(m.user.lastReadChapter?.user.lastReadAt) ?? 0;
+
+  List<MangaDto> sorted(
+    Iterable<MangaDto> items,
+    int Function(MangaDto, MangaDto) compare,
+  ) => items.toList()..sort(compare);
+
+  List<MangaDto> cap(List<MangaDto> list) =>
+      list.length > 20 ? list.sublist(0, 20) : list;
+
+  final updated = cap(
+    sorted(
+      library.where((m) => uploadEpoch(m) >= now - week),
+      (a, b) => uploadEpoch(b).compareTo(uploadEpoch(a)),
+    ),
+  );
+  final unread = cap(
+    sorted(
+      library.where((m) => m.user.unreadCount > 0),
+      (a, b) => b.user.unreadCount.compareTo(a.user.unreadCount),
+    ),
+  );
+  final paused = cap(
+    sorted(
+      library.where((m) {
+        final last = lastReadEpoch(m);
+        return last > 0 && last < now - thirtyDays && m.user.unreadCount > 0;
+      }),
+      (a, b) => lastReadEpoch(b).compareTo(lastReadEpoch(a)),
+    ),
+  );
+  final topRated = cap(
+    sorted(
+      library.where(
+        (m) => (m.metaData.rating ?? 0) > 0 && m.user.unreadCount > 0,
+      ),
+      (a, b) => (b.metaData.rating ?? 0).compareTo(a.metaData.rating ?? 0),
+    ),
+  );
+
+  final l10n = context.l10n;
+  return [
+    if (updated.isNotEmpty)
+      SmartShelfData(title: l10n.shelfUpdatedThisWeek, mangas: updated),
+    if (unread.isNotEmpty) SmartShelfData(title: l10n.unread, mangas: unread),
+    if (paused.isNotEmpty)
+      SmartShelfData(title: l10n.shelfPaused, mangas: paused),
+    if (topRated.isNotEmpty)
+      SmartShelfData(title: l10n.shelfTopRated, mangas: topRated),
+  ];
+}
+
+class _AutoShelf extends StatelessWidget {
+  const _AutoShelf({required this.title, required this.mangas});
+
+  final String title;
+  final List<MangaDto> mangas;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+          child: Row(
+            children: [
+              Icon(FluentIcons.sparkle_24_regular, size: 16, color: muted),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${mangas.length}',
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: 140,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            itemCount: mangas.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, index) => _ShelfCard(manga: mangas[index]),
+          ),
+        ),
+      ],
     );
   }
 }
