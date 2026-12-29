@@ -300,8 +300,15 @@ class _DiscoverAddDialog extends HookConsumerWidget {
       var cancelled = false;
       Future<void>(() async {
         final repo = ref.read(sourceRepositoryProvider);
-        final sources =
-            ref.read(browsableSourceListProvider).value ?? const <SourceDto>[];
+        List<SourceDto> sources;
+        try {
+          sources =
+              (await ref.read(sourceListProvider.future)) ??
+              const <SourceDto>[];
+        } catch (_) {
+          sources = const <SourceDto>[];
+        }
+        sources = [for (final s in sources) if (!s.isHidden) s];
         final results = await Future.wait([
           for (final source in sources)
             () async {
