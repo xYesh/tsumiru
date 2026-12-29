@@ -143,16 +143,14 @@ Future<void> addMangaToLibraryWithCategory(
   )) {
     return;
   }
-  if (!context.mounted) return;
-
   final target = await resolveAddCategories(container, manga.sourceId);
   if (target.resolved > 0) {
     await repo.addMangaToLibrary(mangaId);
     await repo.addMangaToCategory(mangaId, target.resolved);
-  } else if (target.resolved == 0) {
+  } else if (target.resolved == 0 || !context.mounted) {
+    // No dialog needed (or no live context to ask in) — never drop the add.
     await repo.addMangaToLibrary(mangaId);
   } else {
-    if (!context.mounted) return;
     final picked = await showDialog<List<int>>(
       context: context,
       animationStyle: context.motionStyle,
@@ -184,7 +182,9 @@ Future<bool> _passesDuplicateGate(
   } catch (_) {
     libraryOrNull = null;
   }
-  if (!context.mounted) return false;
+  // Reading the library list doesn't need a live context; only the duplicate
+  // dialog does. Never bail out silently here: an accidental unmount during
+  // the await would otherwise drop the add.
   final library = libraryOrNull;
   if (library == null) return true; // list unavailable ⇒ fail open
 
@@ -205,6 +205,9 @@ Future<bool> _passesDuplicateGate(
     ...trackerHits.map((e) => e.id),
   };
   if (hitIds.isEmpty) return true;
+  // Duplicates only matter up to the dialog; with no context to show it in,
+  // add anyway instead of dropping the user's tap.
+  if (!context.mounted) return true;
 
   final trackerNames = container.read(libraryTrackerNamesProvider);
   final migrate = !allowMigration

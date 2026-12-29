@@ -13,6 +13,7 @@ import '../../../../routes/router_config.dart';
 import '../../../../utils/extensions/custom_extensions.dart';
 import '../../../../utils/misc/toast/toast.dart';
 import '../../../../utils/motion/reduce_motion.dart';
+import '../../../library/presentation/library/controller/library_manga_list.dart';
 import '../../../manga_book/data/manga_book/manga_book_repository.dart';
 import '../../../manga_book/domain/chapter/chapter_model.dart';
 import '../../../manga_book/domain/chapter_batch/chapter_batch_model.dart';
@@ -31,19 +32,36 @@ import '../history_controller.dart';
 Future<void> addHistorySeriesToLibrary(
   WidgetRef ref,
   BuildContext context,
-  int mangaId,
-) async {
+  int mangaId, {
+  ProviderContainer? container,
+}) async {
   final toast = ref.read(toastProvider);
+  // Capture the container up-front: the caller's context can go away while
+  // the add is in flight (sheet closed, tile recycled) — the write must still
+  // go through instead of silently returning.
+  ProviderContainer scope;
+  try {
+    scope = container ?? ProviderScope.containerOf(context, listen: false);
+  } catch (_) {
+    // Context already defunct and no container passed — nothing we can do.
+    toast?.showError('Could not add to library');
+    return;
+  }
+  final failureText = context.mounted
+      ? context.l10n.errorSomethingWentWrong
+      : 'Could not add to library';
   final result = await AsyncValue.guard(() async {
-    final manga = await ref.read(mangaWithIdProvider(mangaId: mangaId).future);
-    if (!context.mounted) return;
-    if (manga == null) {
-      toast?.showError(context.l10n.errorSomethingWentWrong);
-      return;
+    final manga = await scope.read(
+      mangaWithIdProvider(mangaId: mangaId).future,
+    );
+    if (manga == null) throw StateError(failureText);
+    if (context.mounted) {
+      await addMangaToLibraryWithCategory(ref, context, manga);
+    } else {
+      await scope.read(mangaBookRepositoryProvider).addMangaToLibrary(manga.id);
+      scope.invalidate(libraryMangaListProvider);
     }
-    await addMangaToLibraryWithCategory(ref, context, manga);
   });
-  if (!context.mounted) return;
   result.showToastOnError(toast);
 }
 
@@ -148,6 +166,9 @@ Future<void> showHistoryActionsSheet({
       ref.read(offlineChapterStateProvider(item.id)).value ==
       OfflineDeviceState.downloaded;
   final hasBrowserTarget = chapterHasBrowserTarget(item, null);
+  // Captured while the sheet opens: the tile context that opened the sheet can
+  // be unmounted by the time an item is tapped (it used to drop the add).
+  final sheetContainer = ProviderScope.containerOf(context, listen: false);
 
   Future<void> afterSheet(Future<void> Function() action) async {
     if (!context.mounted) return;
@@ -180,10 +201,15 @@ Future<void> showHistoryActionsSheet({
               title: Text(context.l10n.addToLibrary),
               onTap: () async {
                 Navigator.pop(sheetContext);
-                await afterSheet(() async {
-                  await addHistorySeriesToLibrary(ref, context, item.mangaId);
-                  await refreshHistory(ref);
-                });
+                // Don't gate on context.mounted: the sheet's pop can unmount
+                // this tile's context, which used to drop the add silently.
+                await addHistorySeriesToLibrary(
+                  ref,
+                  context,
+                  item.mangaId,
+                  container: sheetContainer,
+                );
+                if (context.mounted) await refreshHistory(ref);
               },
             ),
           ListTile(
