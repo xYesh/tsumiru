@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Refreshing Tsumiru…</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0d1a; color: #fff;
+      font: 15px/1.4 system-ui, sans-serif; }
+    body { display: flex; align-items: center; justify-content: center; }
+    #msg { opacity: .85; text-align: center; padding: 0 24px; }
+  </style>
+</head>
+<body>
+<p id="msg">Clearing caches and reloading…</p>
+<script>
+  // One-shot cache reset for the installed PWA: unregisters service workers,
+  // wipes CacheStorage and reloads the app with a cache-busting query.
+  // Usage: /refresh.html   (optional: /refresh.html?to=/something)
+  (async function () {
+    var msg = document.getElementById('msg');
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(function (r) { return r.unregister(); }));
+        msg.textContent = 'Service worker cleared…';
+      }
+    } catch (e) {}
+    try {
+      if (window.caches && window.caches.keys) {
+        var keys = await window.caches.keys();
+        await Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+        msg.textContent = 'Caches cleared…';
+      }
+    } catch (e) {}
+    try {
+      var q = new URLSearchParams(location.search);
+      var target = q.get('to') || '/';
+      var stamp = 'appv=' + Date.now();
+      if (target.indexOf('?') >= 0) {
+        location.replace(target + '&' + stamp + (location.hash || ''));
+      } else {
+        location.replace(target + '?' + stamp + (location.hash || ''));
+      }
+    } catch (e) {
+      location.replace('/?appv=' + Date.now());
+    }
+  })();
+</script>
+</body>
+</html>
