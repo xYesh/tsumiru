@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../constants/app_sizes.dart';
 import '../../../routes/router_config.dart';
 import '../../../utils/extensions/custom_extensions.dart';
+import '../../../utils/misc/toast/toast.dart';
 import '../../../utils/motion/reduce_motion.dart';
 import '../../../widgets/custom_circular_progress_indicator.dart';
 import '../../../widgets/desktop/desktop_page_frame.dart';
@@ -22,10 +23,13 @@ import '../../../widgets/server_image.dart';
 import '../../../widgets/shell/detail_navigation_shell_screen.dart';
 import '../../library/presentation/library/widgets/desktop_library_panels.dart';
 import '../../library/presentation/library/widgets/desktop_library_toolbar.dart';
+import '../../manga_book/data/manga_book/manga_book_repository.dart';
+import '../../manga_book/domain/chapter_batch/chapter_batch_model.dart';
 import '../../quick_open/presentation/unified_search/desktop_search_field.dart';
 import '../../quick_open/presentation/unified_search/phone_search_view.dart';
 import '../../quick_open/presentation/unified_search/unified_search_results.dart';
 import '../../settings/presentation/library/widgets/persistent_search_bar/persistent_search_bar.dart';
+import '../data/history_repository.dart';
 import '../domain/history_item.dart';
 import 'history_controller.dart';
 import 'widgets/history_filter.dart';
@@ -129,6 +133,19 @@ class HistoryScreen extends HookConsumerWidget {
             sheetAnimationStyle: context.motionStyle,
           ),
         ),
+      PopupMenuButton<String>(
+        tooltip: l10n.clearHistory,
+        icon: const Icon(FluentIcons.more_vertical_24_regular),
+        onSelected: (value) {
+          if (value == 'clearHistory') clearReadingHistory(context, ref);
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: 'clearHistory',
+            child: Text(context.l10n.clearHistory),
+          ),
+        ],
+      ),
       IconButton(
         onPressed: () => ref.read(readingHistoryProvider.notifier).refresh(),
         icon: const Icon(FluentIcons.arrow_clockwise_24_regular),
@@ -414,5 +431,57 @@ class HistoryErrorState extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Clears the whole reading history.
+///
+/// Suwayomi has no clear-history API: resetting each chapter's read flag and
+/// page progress is what makes its History filter drop the rows.
+Future<void> clearReadingHistory(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.clearHistory),
+      content: Text(l10n.clearHistoryConfirm),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(l10n.clearHistory),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+
+  final toast = ref.read(toastProvider);
+  try {
+    final chapterIds = await ref
+        .read(historyRepositoryProvider)
+        .getAllHistoryChapterIds();
+    const chunkSize = 100;
+    for (var start = 0; start < chapterIds.length; start += chunkSize) {
+      final end = start + chunkSize;
+      await ref
+          .read(mangaBookRepositoryProvider)
+          .modifyBulkChapters(
+            ChapterBatch(
+              ids: chapterIds.sublist(
+                start,
+                end > chapterIds.length ? chapterIds.length : end,
+              ),
+              patch: ChapterChange(isRead: false, lastPageRead: 0),
+            ),
+          );
+    }
+    ref.invalidate(readingHistoryProvider);
+    toast?.show(l10n.historyCleared);
+  } catch (_) {
+    toast?.show(l10n.historyClearFailed);
   }
 }

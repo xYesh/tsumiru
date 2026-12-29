@@ -110,6 +110,50 @@ class HistoryRepository {
     return latest.values.toList();
   }
 
+  /// Every chapter that currently counts as history — no per-manga dedup.
+  ///
+  /// Used by "Clear history": Suwayomi's API cannot unset `lastReadAt`, but
+  /// resetting `isRead` and `lastPageRead` makes its History filter drop the row.
+  Future<List<int>> getAllHistoryChapterIds({int maxChapters = 2000}) async {
+    final filter = Input$ChapterFilterInput(
+      lastReadAt: Input$LongFilterInput(isNull: false, greaterThan: "0"),
+      and: [
+        Input$ChapterFilterInput(
+          or: [
+            Input$ChapterFilterInput(
+              isRead: Input$BooleanFilterInput(equalTo: true),
+            ),
+            Input$ChapterFilterInput(
+              lastPageRead: Input$IntFilterInput(greaterThan: 0),
+            ),
+          ],
+        ),
+      ],
+    );
+    final order = [
+      Input$ChapterOrderInput(
+        by: Enum$ChapterOrderBy.LAST_READ_AT,
+        byType: Enum$SortOrder.DESC,
+      ),
+    ];
+    final chapters = await client
+        .query$GetReadingHistory(
+          Options$Query$GetReadingHistory(
+            variables: Variables$Query$GetReadingHistory(
+              first: maxChapters,
+              offset: 0,
+              filter: filter,
+              order: order,
+            ),
+          ),
+        )
+        .getData((data) => data.chapters);
+    return [
+      for (final chapter in chapters?.nodes ?? const <HistoryItemDto>[])
+        chapter.id,
+    ];
+  }
+
   Future<List<HistoryItemDto>?> getMangaReadingHistory({
     required int mangaId,
     int limit = 20,
