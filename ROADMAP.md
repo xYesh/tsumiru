@@ -82,6 +82,7 @@ Backed by `reader-api` as a cache/proxy (rate limits, one outbound path).
 - Reading goals + yearly summary.
 - Weekly digest via Hermes cron (new chapters, backlog nudge).
 - Export/import lists.
+- **Journal reading card — done (2026-12-30)** — reader-api `/api/day` (series titles + chapter ranges) and `/api/days` → Journal Log screen 📖 Reading card (`Reaper of the Drifting Moon · 0–48`) and Entries `📖 N ch` vitals line.
 
 ## Next up — candidates (ranked, 2026-12-29; Discover v2 + smart auto shelves shipped)
 
