@@ -20,6 +20,14 @@ Already done (branch `yesh`):
   series / day streak, last-30-days bar chart, top series.
 - **Discover screen** (`/more/discover`, More → Discover): MangaDex popular / trending / latest grid
   with covers; tap opens the MangaDex title page.
+- **History from the ledger** — History tab/route is `HistoryLedgerScreen` (`history_ledger_screen.dart`):
+  day groups (`Today / Yesterday / date` + `N ch · N series`) from reader-api `GET /api/history/days`
+  (per-series title, cover, `Ch. 0–48` chapter ranges), tap → series, ⋮ → Remove from history;
+  stats / Clear history / refresh in the top bar.
+- **Rebrand** — the v5 badge in-app: `TsumiruLogo`, loading pulse (`TsumiruShimmerIndicator`),
+  empty-cover placeholder, about / more / onboarding / login / desktop title bar, and the web boot
+  splash. `web/icons/make_brand_assets.py` regenerates them from `icon-source.jpg`; old layered logo
+  PNGs removed.
 
 ## Roadmap
 
@@ -43,7 +51,7 @@ Endpoints: `POST /events`, `GET /history`, `DELETE /history`, `GET /stats`, `GET
 |---|---|---|
 | 1.1 | `reader-api` service + compose entry | **done** — `/opt/docker/reader-api`, :8089, tailnet :13443, DB `/central-db/reader.db` |
 | 1.2 | Fork writes read events | **done** — `recordReadingProgress()` → `reportReaderApiProgress` (fire-and-forget) |
-| 1.3 | History screen reads our ledger | partial — Clear history wipes both; screen itself still Suwayomi-backed; per-entry delete todo |
+| 1.3 | History screen reads our ledger | **done** — `HistoryLedgerScreen` (day groups, per-series chapter ranges) via `GET /api/history/days`; per-series remove resets Suwayomi read flags + deletes ledger row |
 | 1.4 | Reading stats page | partial — `/more/stats`: totals, streak, last-30-days bars, top series |
 | 1.5 | Sync old Suwayomi history into ledger | **done** — `/opt/data/scripts/reader_ledger_import.py` (posts `/api/events` with the original `lastReadAt` as the event time; `--dry-run`) |
 
@@ -83,14 +91,13 @@ Backed by `reader-api` as a cache/proxy (rate limits, one outbound path).
 - Export/import lists.
 - **Journal reading card — done (2026-12-30)** — reader-api `/api/day` (series titles + chapter ranges) and `/api/days` → Journal Log screen 📖 Reading card (`Reaper of the Drifting Moon · 0–48`) and Entries `📖 N ch` vitals line.
 
-## Next up — candidates (ranked, 2026-12-30; Discover v2, smart shelves, journal reading + weekly digest shipped)
+## Next up — candidates (ranked, 2026-12-30; Discover v2, smart shelves, journal reading + weekly digest, ledger history + rebrand shipped)
 
-1. **History screen from the ledger** — group by day, from reader-api `/api/history` (ours, not Suwayomi's filter).
-2. **Paged-reader tall-page slicing** (0.2).
-3. **Export / import lists** (JSON backup of categories).
-4. **Discover nav entry** — Discover in the nav instead of buried in More.
-5. **Custom saved-search smart shelves** (2.2 rest) · **shortest-unread / newest-updates** auto shelves (2.4 rest).
-6. **AniList trending + “because you read X”** (3.2) · global-search entry point (3.3) · personalised feed (3.4).
+1. **Paged-reader tall-page slicing** (0.2).
+2. **Export / import lists** (JSON backup of categories).
+3. **Discover nav entry** — Discover in the nav instead of buried in More.
+4. **Custom saved-search smart shelves** (2.2 rest) · **shortest-unread / newest-updates** auto shelves (2.4 rest).
+5. **AniList trending + “because you read X”** (3.2) · global-search entry point (3.3) · personalised feed (3.4).
 
 *Removed from the roadmap 2026-12-30 (user): reading goals (no reading goals wanted), AniList/MangaDex list import (not required).*
 
