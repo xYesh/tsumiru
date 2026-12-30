@@ -8,7 +8,7 @@ class HistoryBranch extends StatefulShellBranchData {
 class HistoryTabRoute extends GoRouteData with $HistoryTabRoute {
   const HistoryTabRoute();
   @override
-  Widget build(context, state) => const HistoryScreen();
+  Widget build(context, state) => const HistoryLedgerScreen();
 }
 
 // Push phone History full-screen so it is not retained inside the More branch.
@@ -17,7 +17,7 @@ class HistoryRoute extends GoRouteData with $HistoryRoute {
 
   static final $parentNavigatorKey = _quickOpenNavigatorKey;
 
-  Widget get _screen => const HistoryScreen();
+  Widget get _screen => const HistoryLedgerScreen();
 
   @override
   Widget build(context, state) =>

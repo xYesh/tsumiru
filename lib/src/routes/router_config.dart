@@ -25,7 +25,7 @@ import '../features/browse_center/presentation/source/source_screen.dart';
 import '../features/browse_center/presentation/source_manga_list/source_manga_list_screen.dart';
 import '../features/browse_center/presentation/source_preference/source_preference_screen.dart';
 import '../features/history/presentation/discover_screen.dart';
-import '../features/history/presentation/history_screen.dart';
+import '../features/history/presentation/history_ledger_screen.dart';
 import '../features/history/presentation/reading_stats_screen.dart';
 import '../features/hotkeys/presentation/global_shortcut_host.dart';
 import '../features/hotkeys/presentation/hotkeys_settings_screen.dart';
