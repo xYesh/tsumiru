@@ -389,9 +389,9 @@ class _MangaCoverGridTileState extends State<MangaCoverGridTile> {
   Widget _cover(BuildContext context, {required bool freeform}) {
     final coverUrl = _coverUrl;
     if (coverUrl.isBlank) {
-      final fallback = ImageIcon(
-        AssetImage(Assets.icons.darkIcon.path),
-        size: context.height * .2,
+      final fallback = SizedBox(
+        height: context.height * .2,
+        child: Image.asset(Assets.icons.darkIcon.path, fit: BoxFit.contain),
       );
       return freeform
           ? AspectRatio(

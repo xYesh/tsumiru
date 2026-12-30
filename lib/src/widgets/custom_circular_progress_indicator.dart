@@ -7,7 +7,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:shimmer/shimmer.dart';
 
 import '../constants/gen/assets.gen.dart';
 import '../utils/extensions/custom_extensions.dart';
@@ -70,20 +69,43 @@ class _DelayedShimmerState extends State<DelayedShimmer> {
   }
 }
 
-class TsumiruShimmerIndicator extends StatelessWidget {
+/// Loading placeholder: the app badge pulsing gently. It keeps its colours —
+/// the old tinted-shimmer silhouette was part of the pre-rebrand logo.
+class TsumiruShimmerIndicator extends StatefulWidget {
   const TsumiruShimmerIndicator({super.key});
 
   @override
+  State<TsumiruShimmerIndicator> createState() =>
+      _TsumiruShimmerIndicatorState();
+}
+
+class _TsumiruShimmerIndicatorState extends State<TsumiruShimmerIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final baseColor = context.colorScheme.surface;
-    final icon = AssetImage(Assets.icons.darkIcon.path);
-    if (context.reduceMotion) {
-      return const _StaticTsumiruLogo();
-    }
-    return Shimmer.fromColors(
-      baseColor: baseColor,
-      highlightColor: context.theme.colorScheme.primary,
-      child: ImageIcon(icon),
+    if (context.reduceMotion) return const _StaticTsumiruLogo();
+    return FadeTransition(
+      opacity: Tween<double>(begin: 0.45, end: 1).animate(
+        CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+      ),
+      child: const _StaticTsumiruLogo(),
     );
   }
 }
@@ -118,14 +140,12 @@ double resolveIconButtonIconSize(BuildContext context) =>
     24.0;
 
 class _StaticTsumiruLogo extends StatelessWidget {
-  const _StaticTsumiruLogo({this.color});
-
-  final Color? color;
+  const _StaticTsumiruLogo();
 
   @override
-  Widget build(BuildContext context) => ImageIcon(
-        AssetImage(Assets.icons.darkIcon.path),
-        color: color ?? context.colorScheme.primary,
+  Widget build(BuildContext context) => Image.asset(
+        Assets.icons.darkIcon.path,
+        fit: BoxFit.contain,
       );
 }
 
@@ -147,7 +167,7 @@ class MiniCircularProgressIndicator extends StatelessWidget {
         child: SizedBox.square(
           dimension: size ?? resolveIconButtonIconSize(context),
           child: value == null && BrandColors.of(context).flat
-              ? _StaticTsumiruLogo(color: color)
+              ? const _StaticTsumiruLogo()
               : CircularProgressIndicator(
                   strokeWidth: 3,
                   color: color,
@@ -178,7 +198,7 @@ class BusyCircularProgressIndicator extends StatelessWidget {
     if (value == null && BrandColors.of(context).flat) {
       return SizedBox.square(
         dimension: 36,
-        child: _StaticTsumiruLogo(color: color ?? valueColor?.value),
+        child: const _StaticTsumiruLogo(),
       );
     }
     return CircularProgressIndicator(
