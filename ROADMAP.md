@@ -55,7 +55,6 @@ Lists = Suwayomi categories (chosen over reader-api lists so Suwayomi stays the 
 |---|---|---|
 | 2.1 | Custom lists | **done** — `LibraryGroupStyle.shelves` (default): continue reading shelf, one horizontal shelf per category, `⋮` → Add books (checkbox picker) / Rename / Move up-down / Delete, `+ New list`, `All series`; series page tag button + "Set categories" menu item; commit `20911244` |
 | 2.2 | Smart lists / saved searches | partial — auto shelves on the shelves home: **Updated this week**, **Unread**, **Paused** (started, 30+ days idle), **Top rated unread** (rating set) — computed client-side from `libraryMangaListProvider` in `smartShelvesFor()`; custom saved searches not yet |
-| 2.3 | Import public lists | todo — AniList / MangaDex lists by username → Suwayomi categories |
 | 2.4 | "Best unread" auto lists | partial — Top rated unread covered by 2.2; still todo: shortest (fewest chapters), newest updates |
 
 ### Phase 2.5 — PWA delivery
@@ -79,20 +78,21 @@ Backed by `reader-api` as a cache/proxy (rate limits, one outbound path).
 
 ### Phase 4 — Extras
 
-- Reading goals + yearly summary.
-- Weekly digest via Hermes cron (new chapters, backlog nudge).
+- Yearly summary.
+- Weekly digest — **done (2026-12-30)**: the Monday `weekly-journal-review` bundle now has a **Reading** section (chapters, series, chapter ranges, vs last week) from reader-api `/api/range`; the cron prompt + journal-weekly-review skill ask for a reading line (no separate cron).
 - Export/import lists.
 - **Journal reading card — done (2026-12-30)** — reader-api `/api/day` (series titles + chapter ranges) and `/api/days` → Journal Log screen 📖 Reading card (`Reaper of the Drifting Moon · 0–48`) and Entries `📖 N ch` vitals line.
 
-## Next up — candidates (ranked, 2026-12-29; Discover v2 + smart auto shelves shipped)
+## Next up — candidates (ranked, 2026-12-30; Discover v2, smart shelves, journal reading + weekly digest shipped)
 
-1. **Reading goal + weekly summary** — chapters/week goal (shared prefs), progress ring on the Stats screen.
-2. **Weekly digest (Hermes cron)** — new chapters across the library + backlog nudge → chat message.
-3. **Import AniList/MangaDex lists** → Suwayomi categories.
-4. **History screen from the ledger** — group by day, from reader-api (ours, not Suwayomi's filter).
-5. **Paged-reader tall-page slicing** (0.2).
-6. **Export / import lists** (JSON backup of categories).
-7. **Discover nav entry** — Discover in the nav instead of buried in More.
+1. **History screen from the ledger** — group by day, from reader-api `/api/history` (ours, not Suwayomi's filter).
+2. **Paged-reader tall-page slicing** (0.2).
+3. **Export / import lists** (JSON backup of categories).
+4. **Discover nav entry** — Discover in the nav instead of buried in More.
+5. **Custom saved-search smart shelves** (2.2 rest) · **shortest-unread / newest-updates** auto shelves (2.4 rest).
+6. **AniList trending + “because you read X”** (3.2) · global-search entry point (3.3) · personalised feed (3.4).
+
+*Removed from the roadmap 2026-12-30 (user): reading goals (no reading goals wanted), AniList/MangaDex list import (not required).*
 
 ## How to build
 
